@@ -31,7 +31,7 @@ const Announcement = async ({data}: { data: Banner }) => {
         return null;
     }
 
-    return <div className={`bg-blue-100 p-2 pt-7 sm:pt-2 w-full text-center top-0 z-30`}>{
+    return <div className={`${data.background === 'yellow' ? 'bg-brand-yellow' : 'bg-blue-100'} p-2 pt-7 sm:pt-2 w-full text-center top-0 z-30`}>{
         renderText(data.message.root, 1, "top-banner")
     }
         <AnnouncementCloseButton updatedAt={data.updatedAt||""} />
