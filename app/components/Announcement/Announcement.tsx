@@ -13,10 +13,11 @@ const Announcement = async ({data}: { data: Banner }) => {
     today.setUTCHours(0, 0, 0, 0);
     const cookieStore = await cookies();
     const hideBanner = cookieStore.get('hide-banner')?.value
+    const bannerVersion = data.updatedAt || "dismissed";
 
 
     if (
-        hideBanner === data.updatedAt ||
+        hideBanner === bannerVersion ||
         (startDate && endDate
             && (startDate.getTime() > today.getTime() || endDate.getTime() < today.getTime()))
         || (startDate
@@ -31,11 +32,10 @@ const Announcement = async ({data}: { data: Banner }) => {
         return null;
     }
 
-    return <div className={`${data.background === 'yellow' ? 'bg-brand-yellow' : 'bg-blue-100'} p-2 pt-7 sm:pt-2 w-full text-center top-0 z-30`}>{
+    return <AnnouncementCloseButton updatedAt={bannerVersion} className={`${data.background === 'yellow' ? 'bg-brand-yellow' : 'bg-blue-100'} p-2 pt-7 sm:pt-2 w-full text-center top-0 z-30`}>{
         renderText(data.message.root, 1, "top-banner")
     }
-        <AnnouncementCloseButton updatedAt={data.updatedAt||""} />
-    </div>
+    </AnnouncementCloseButton>
 }
 
 export default Announcement;
