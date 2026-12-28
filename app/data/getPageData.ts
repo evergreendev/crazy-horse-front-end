@@ -53,6 +53,12 @@ export default async function getPageData({collection, slug, searchParams, redir
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collection}/${query}&depth=2`,
         {next: {tags: [`${collection}_`]}}
     );
+    if (!res.ok) {
+        throw new Error(
+            `Failed to fetch ${collection}/${slug}: ${res.status}`
+        );
+    }
+
     const result: {docs: Page[]} | null = res.status === 200 ? await res.json() : null;
     const data = result?.docs?.[0];
     if (!data) {
@@ -60,8 +66,15 @@ export default async function getPageData({collection, slug, searchParams, redir
         notFound();
     }
 
-    const meta = await getMeta();
-    const modal = includeModal ? await getPageModal(data) : undefined;
-    const isPreview = searchParams?.secret === process.env.NEXT_PUBLIC_DRAFT_SECRET;
+    const [meta, modal] = await Promise.all([
+        getMeta(),
+        includeModal ? getPageModal(data) : undefined
+    ]);
+
+    const isPreview = Boolean(
+        searchParams?.secret &&
+        searchParams.secret === process.env.NEXT_PUBLIC_DRAFT_SECRET
+    );
+
     return {data, meta, modal, isPreview};
 }

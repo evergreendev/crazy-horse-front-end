@@ -30,7 +30,7 @@ async function attemptRedirect(slug:string[]){
         },
     });
 
-    if (redirects.docs.length > 0){
+    if (redirects?.docs?.length > 0){
         const to = redirects.docs[0].to
 
         if (to.type === "reference"){
