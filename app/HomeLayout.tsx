@@ -135,7 +135,7 @@ const SideBar = ({meta}: { meta: Meta }) => {
     </div>
 }
 
-const HomeLayout = ({data, meta, modal}: { data: Page, meta: Meta, modal: Modal }) => {
+const HomeLayout = ({data, meta, modal}: { data: Page, meta: Meta, modal?: Modal }) => {
     return (
         <main className={`${open_sans.variable} ${pt_serif.variable} flex min-h-screen flex-col justify-between`}>
             {
