@@ -1,3 +1,5 @@
+import getPageDocument from "@/app/data/getPageDocument";
+import getGlobalData from "@/app/data/getGlobalData";
 import type {Metadata} from "next";
 import {open_sans, pt_serif} from "@/app/fonts";
 import "@/app/globals.css";
@@ -5,55 +7,13 @@ import Script from "next/script";
 import GoogleAnalyticsPageView from "@/app/components/GoogleAnalyticsPageView";
 import ReCaptchaProviderWrapper from "@/app/components/ReCaptchaProvider";
 import {Suspense} from "react";
-import {Page} from "@/app/types/payloadTypes";
-import qs from "qs";
 import ConsentManagerScripts from "@/app/components/ConsentManagerScripts";
 import {headers} from "next/headers";
 
-async function getMeta() {
-    const res = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globals/site-options?locale=undefined&draft=false&depth=1`,
-        {
-            next: {
-                tags: ["siteOptions_"]
-            }
-        });
-    return await res.json();
-}
-
-async function getPage(query: any, tag: string): Promise<Page> {
-    const stringifiedQuery = qs.stringify(
-        {
-            where: query,
-        },
-        {
-            addQueryPrefix: true
-        }
-    );
-
-    const res = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/pages/${stringifiedQuery}&depth=2`,
-        {
-            next: {
-                tags: [tag]
-            }
-        }
-    );
-
-    const json = await res.json();
-
-    return json.docs[0];
-}
-
-
 export async function generateMetadata(): Promise<Metadata> {
-    const page = await getPage({
-        slug: {
-            equals: "home"
-        }
-    }, "pages_");
+    const page = await getPageDocument("pages", "home");
 
-    const meta = await getMeta();
+    const meta = await getGlobalData("site-options");
 
     if (!page) {
         return {
@@ -77,7 +37,7 @@ export default async function RootLayout({
                                          }: Readonly<{
     children: React.ReactNode;
 }>) {
-    const meta = await getMeta();
+    const meta = await getGlobalData("site-options");
     const requestHeaders = await headers();
 
     const country =

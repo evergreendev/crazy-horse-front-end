@@ -5,7 +5,9 @@ async function getData(tag: string, id: string,collection:string) {
     const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collection}/${id}?depth=0`,
         {
+            cache: "force-cache",
             next: {
+                revalidate: 3600,
                 tags: [tag]
             }
         }

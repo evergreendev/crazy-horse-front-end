@@ -1,4 +1,5 @@
-import qs from "qs";
+import getPageDocument, {PageCollection} from "./getPageDocument";
+import {CACHE_REVALIDATE, getCacheOptions} from "./cacheConfig";
 import {notFound} from "next/navigation";
 import {Modal, Page} from "@/app/types/payloadTypes";
 import getMeta from "@/app/data/getMeta";
@@ -10,13 +11,11 @@ export type PageRouteProps = {
     searchParams?: PageSearchParams;
 };
 
-type PageCollection = "pages" | "news" | "pressRelease" | "museumCollections" |
-    "passions" | "impact" | "event" | "eventCat" | "support" | "studentSpotlight";
 
-async function getPageModal(page: Page): Promise<Modal | undefined> {
+async function getPageModal(page: Page, bypassCache: boolean): Promise<Modal | undefined> {
     const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/modal/?depth=2`,
-        {cache: "no-cache"}
+        getCacheOptions([], bypassCache, CACHE_REVALIDATE.modal)
     );
     if (res.status !== 200) return undefined;
 
@@ -48,27 +47,18 @@ export default async function getPageData({collection, slug, searchParams, redir
     redirectSlug?: string[];
     includeModal?: boolean;
 }) {
-    const query = qs.stringify({where: {slug: {equals: slug}}}, {addQueryPrefix: true});
-    const res = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collection}/${query}&depth=2`,
-        {next: {tags: [`${collection}_`]}}
-    );
-    if (!res.ok) {
-        throw new Error(
-            `Failed to fetch ${collection}/${slug}: ${res.status}`
-        );
-    }
-
-    const result: {docs: Page[]} | null = res.status === 200 ? await res.json() : null;
-    const data = result?.docs?.[0];
+    const bypassCache = Boolean(searchParams?.draft || searchParams?.secret);
+    // The shared renderers currently accept Page for every collection. Keep that
+    // existing rendering contract here; metadata receives the precise collection type.
+    const data = await getPageDocument(collection, slug, bypassCache) as Page | undefined;
     if (!data) {
         if (redirectSlug) await attemptRedirect(redirectSlug);
         notFound();
     }
 
     const [meta, modal] = await Promise.all([
-        getMeta(),
-        includeModal ? getPageModal(data) : undefined
+        getMeta(bypassCache),
+        includeModal ? getPageModal(data, bypassCache) : undefined
     ]);
 
     const isPreview = Boolean(

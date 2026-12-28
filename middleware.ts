@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import {PREVIEW_CACHE_HEADER} from './app/data/cacheConfig'
 
 const allowedOrigins = [process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL, process.env.NEXT_PUBLIC_SERVER_URL]
 
@@ -24,7 +25,10 @@ export function middleware(request: NextRequest) {
     }
 
     // Handle simple requests
-    const response = NextResponse.next()
+    const requestHeaders = new Headers(request.headers)
+    const bypassCache = Boolean(request.nextUrl.searchParams.get('draft') || request.nextUrl.searchParams.get('secret'))
+    requestHeaders.set(PREVIEW_CACHE_HEADER, bypassCache ? '1' : '0')
+    const response = NextResponse.next({request: {headers: requestHeaders}})
 
     if (isAllowedOrigin) {
         response.headers.set('Access-Control-Allow-Origin', origin)
