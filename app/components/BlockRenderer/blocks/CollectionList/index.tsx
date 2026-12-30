@@ -14,7 +14,6 @@ async function getData(query: any, tag: string, collectionSlug: string, page: st
     const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collectionSlug}/?${stringifiedQuery}&depth=2&limit=${limit}&page=${page}&sort=-publishedAt`,
         {
-            cache: "force-cache",
             next: {
                 revalidate: 3600,
                 tags: [tag]

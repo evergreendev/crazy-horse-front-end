@@ -27,7 +27,6 @@ async function getData(query: any, tag: string) {
     const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/event/${stringifiedQuery}&depth=2`,
         {
-            cache: "force-cache",
             next: {
                 revalidate: 3600,
                 tags: [tag]

@@ -70,7 +70,7 @@ test('modals respect dates and populated or numeric page references', async () =
             ]}},
         ]);
         assert.equal((await load({collection: 'pages', slug: 'home', includeModal: true})).modal, active);
-        assert.equal(requests[1].options.cache, 'force-cache');
+        assert.equal(requests[1].options.cache, undefined);
         assert.equal(requests[1].options.next.revalidate, 300);
     }
 });
@@ -84,7 +84,7 @@ test('metadata and rendering share document URLs and cache options in public and
         await document('news', 'a & b');
         await load({collection: 'news', slug: 'a & b', searchParams: preview ? {draft: 'true'} : undefined});
         assert.deepEqual(requests[0], requests[1]);
-        assert.equal(requests[0].options.cache, preview ? 'no-store' : 'force-cache');
+        assert.equal(requests[0].options.cache, preview ? 'no-store' : undefined);
         if (!preview) assert.equal(requests[0].options.next.revalidate, 3600);
     }
 });
@@ -96,7 +96,7 @@ test('global fetches share URLs and cache policy with metadata', async () => {
         await api.global('site-options', preview);
         assert.deepEqual(api.requests[0], api.requests[1]);
         assert.deepEqual(api.requests[0].options, preview ? {cache: 'no-store'} : {
-            cache: 'force-cache', next: {tags: ['siteOptions_'], revalidate: 3600},
+            next: {tags: ['siteOptions_'], revalidate: 3600},
         });
     }
 });
