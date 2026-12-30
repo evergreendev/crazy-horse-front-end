@@ -47,7 +47,7 @@ export default async function RootLayout({
     return (
         <html lang="en">
         <head>
-            <Script id={"fundRaiseUp"}>
+            <Script id={"fundRaiseUp"} strategy="afterInteractive">
                 {
                     `(function(w,d,s,n,a){if(!w[n]){var l='call,catch,on,once,set,then,track,openCheckout'.split(','),i=0;o=function(n){return function(){return i?o.l.push([n,arguments]):o._.push([n,arguments])}},i=0;o._=[];for(;i<l.length;i++)o[l[i]]=o(l[i]);w[n]=o;
 t=d.getElementsByTagName(s)[0];j=d.createElement(s);j.async=1;j.src='https://cdn.fundraiseup.com/widget/'+a+'.js';
@@ -55,8 +55,8 @@ t.parentNode.insertBefore(j,t);o.l=[];o._=[];o.v=5;o.h=w.location.href;o.t=[];fo
 `
                 }
             </Script>
-            <Script id={"brandcdn"} type="text/javascript" src="//tag.brandcdn.com/autoscript/crazyhorsememorial_vgtsqk5fmvvsve09/Crazy_Horse_Memorial.js"/>
-            <Script src="https://fareharbor.com/embeds/api/v1/?autolightframe=yes"/>
+            <Script strategy="lazyOnload" id={"brandcdn"} type="text/javascript" src="//tag.brandcdn.com/autoscript/crazyhorsememorial_vgtsqk5fmvvsve09/Crazy_Horse_Memorial.js"/>
+            <Script strategy="afterInteractive" src="https://fareharbor.com/embeds/api/v1/?autolightframe=yes"/>
             <ConsentManagerScripts isUSVisitor={country === "US"} />
         </head>
         <body className={`${open_sans.variable} ${pt_serif.variable}`}>
