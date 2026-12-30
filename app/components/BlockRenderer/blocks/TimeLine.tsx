@@ -46,6 +46,8 @@ const TimeLine = ({block}: {
                     {
                         item.image && typeof item.image !== "number" ?
                             <Image className="w-5/12 grow h-auto" src={item.image.url || ""} alt={item.image.alt || ""}
+                                   sizes="auto, (max-width: 1023px) 100vw, 50vw"
+                                   loading="lazy"
                                    width={item.image.width || 0}
                                    height={item.image.height || 0}/> : ""
                     }

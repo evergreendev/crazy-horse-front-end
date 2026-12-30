@@ -20,7 +20,7 @@ const ImageSlider = ({images, headerText, bodyText}: { images: Media[], headerTe
         slidesToScroll: 1,
         infinite: true,
     }
-    if(images.length === 0 || !images[0].width || !images[0].height){
+    if (images.length === 0 || !images[0].width || !images[0].height) {
         return <div
             className="w-full bg-pale-1 xl:bg-transparent p-4 xl:p-0 flex flex-col mx-auto max-w-screen-lg xl:mt-6 text-center">
             <div className="flex xl:justify-center xl:mx-auto">
@@ -38,18 +38,22 @@ const ImageSlider = ({images, headerText, bodyText}: { images: Media[], headerTe
                 <Image
                     fill
                     priority
+                    quality={65}
                     sizes="100vw"
                     style={{
-                objectPosition: `${images[0].focalX}% ${images[0].focalY}%`
-            }} className="aspect-square sm:aspect-auto max-h-[80vh] w-full object-cover grow mx-auto" src={images[0].url || ""}
-                                                            alt={images[0].alt || ""} width={images[0].width || 0}
-                                                            height={images[0].height || 0} key={images[0].url}/></div>
+                        objectPosition: `${images[0].focalX}% ${images[0].focalY}%`
+                    }} className="aspect-square sm:aspect-auto max-h-[80vh] w-full object-cover grow mx-auto"
+                    src={images[0].url || ""}
+                    alt={images[0].alt || ""} width={images[0].width || 0}
+                    height={images[0].height || 0} key={images[0].url}/></div>
             : <Slider  {...sliderSettings}>
                 {
                     images.map(img => {
-                        return <Image style={{objectPosition: `${img.focalX}% ${img.focalY}%`}} src={img.url || ""}
-                                      alt={img.alt || ""} width={img.width || 0}
-                                      height={img.height || 0} key={img.url}/>
+                        return <Image
+                            quality={65}
+                            style={{objectPosition: `${img.focalX}% ${img.focalY}%`}} src={img.url || ""}
+                            alt={img.alt || ""} width={img.width || 0}
+                            height={img.height || 0} key={img.url}/>
                     })
                 }
             </Slider>}
