@@ -213,6 +213,7 @@ export const CalendarBlock = ({block}: { block: any }) => {
         for (let i = 0; i < dayOffset; i++) {
             updatedDateElements.push(
                 <CalendarButton
+                    key={i}
                     onClick={() => handleDateClick((getDaysInMonth(currMonth - 1, currYear) + (i + 1)) - dayOffset, currMonth - 1, currYear)}
                     isSelected={false}
                     isCurrentMonth={false}
@@ -243,6 +244,7 @@ export const CalendarBlock = ({block}: { block: any }) => {
         for (let i = 0; i < 6 - lastDayOfMonth; i++) {
             updatedDateElements.push(
                 <CalendarButton
+                    key={"next-month"+i}
                     onClick={() => handleDateClick((i + 1), currMonth + 1, currYear)}
                     isSelected={false}
                     isCurrentMonth={false} date={i + 1} currMonth={currMonth + 1} currYear={currYear}
@@ -255,6 +257,7 @@ export const CalendarBlock = ({block}: { block: any }) => {
             const date = lastDay + 1;
             updatedDateElements.push(
                 <CalendarButton
+                    key={"next-month"+date}
                     onClick={() => handleDateClick((date), currMonth + 1, currYear)}
                     isSelected={false}
                     isCurrentMonth={false} date={date} currMonth={currMonth + 1} currYear={currYear}
