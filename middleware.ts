@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import {PREVIEW_CACHE_HEADER} from './app/data/cacheConfig'
+import {protectedPages} from './app/data/protectedPages'
+import {contentRoute} from './app/lib/contentRoute'
 
 const allowedOrigins = [process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL, process.env.NEXT_PUBLIC_SERVER_URL]
 
@@ -8,7 +9,7 @@ const corsOptions = {
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
     // Check the origin from the request
     const origin = request.headers.get('origin') ?? ''
     const isAllowedOrigin = allowedOrigins.includes(origin)
@@ -24,11 +25,26 @@ export function middleware(request: NextRequest) {
         return NextResponse.json({}, { headers: preflightHeaders })
     }
 
-    // Handle simple requests
-    const requestHeaders = new Headers(request.headers)
-    const bypassCache = Boolean(request.nextUrl.searchParams.get('draft') || request.nextUrl.searchParams.get('secret'))
-    requestHeaders.set(PREVIEW_CACHE_HEADER, bypassCache ? '1' : '0')
-    const response = NextResponse.next({request: {headers: requestHeaders}})
+    const pathname = request.nextUrl.pathname;
+    if (pathname.startsWith('/internal-preview') || pathname.startsWith('/internal-protected'))
+        return new NextResponse('Not found', {status: 404});
+    let response = NextResponse.next();
+    const excluded = ['/about', '/giving-tuesday', '/home', '/search', '/revalidate'].includes(pathname) || /^\/(?:_next|id-redirect-to-slug)(?:\/|$)/.test(pathname) || ['/favicon.ico', '/next.svg', '/play-button.png', '/play-button.svg', '/robots.txt', '/silktide-consent-manager.js', '/sitemap-0.xml', '/sitemap.xml', '/thumbnail.jpg', '/vercel.svg'].includes(pathname);
+    if (!excluded) {
+        const destination = request.nextUrl.clone();
+        if (request.nextUrl.searchParams.has('draft') || request.nextUrl.searchParams.has('secret')) {
+            destination.pathname = '/internal-preview' + (pathname === '/' ? '' : pathname);
+            response = NextResponse.rewrite(destination);
+            response.headers.set('Cache-Control', 'private, no-store');
+        } else {
+            const {collection, slug} = contentRoute(pathname.split('/').filter(Boolean).map(decodeURIComponent));
+            if (collection === 'pages' && (await protectedPages()).has(slug)) {
+                destination.pathname = '/internal-protected' + (pathname === '/' ? '' : pathname);
+                response = NextResponse.rewrite(destination);
+                response.headers.set('Cache-Control', 'private, no-store');
+            }
+        }
+    }
 
     if (isAllowedOrigin) {
         response.headers.set('Access-Control-Allow-Origin', origin)

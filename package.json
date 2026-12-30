@@ -18,7 +18,7 @@
     "@types/react-google-recaptcha": "^2.1.9",
     "axios": "^1.7.7",
     "font-awesome": "^4.7.0",
-    "next": "14.2.15",
+    "next": "14.2.35",
     "next-sitemap": "^4.2.3",
     "photoswipe": "^5.4.4",
     "qs": "^6.13.0",

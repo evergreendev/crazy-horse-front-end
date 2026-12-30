@@ -13,8 +13,8 @@ import ModalComponent from "@/app/components/Modal";
 import Video from "@/app/components/Video";
 
 const PageContent = async ({data, meta, modal}: { data: Page, meta: any, modal?: Modal }) => {
-    const cookieStore = await cookies();
-    const savedPagePassword = cookieStore.get(data.slug + "password");
+    const cookieStore = data.passwordProtect ? cookies() : undefined;
+    const savedPagePassword = cookieStore?.get(data.slug + "password");
     const showPasswordForm = data.passwordProtect && savedPagePassword?.value !== data.password
 
     return <main className="flex min-h-screen flex-col items-center w-full">

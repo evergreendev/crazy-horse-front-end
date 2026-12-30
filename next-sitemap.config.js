@@ -7,7 +7,7 @@ module.exports = {
     changefreq: 'weekly',
     priority: 0.7,
     sitemapSize: 5000,
-    exclude: ['/home'],
+    exclude: ['/home', '/internal-preview/*', '/internal-protected/*'],
 
     // Add dynamic paths from CMS
     async additionalPaths() {
@@ -22,7 +22,7 @@ module.exports = {
                 const pages = pagesRes.data;
                 if (pages && pages.docs) {
                     pages.docs.forEach(page => {
-                        if (page.slug) {
+                        if (page.slug && !page.passwordProtect && page._status !== "draft") {
                             paths.push({
                                 loc: `/${page.slug}`,
                                 lastmod: page.updatedAt ? new Date(page.updatedAt).toISOString() : new Date().toISOString(),
@@ -42,7 +42,7 @@ module.exports = {
                 const news = newsRes.data;
                 if (news && news.docs) {
                     news.docs.forEach(article => {
-                        if (article.slug) {
+                        if (article.slug && !article.passwordProtect && article._status !== "draft") {
                             paths.push({
                                 loc: `/news/${article.slug}`,
                                 lastmod: article.updatedAt ? new Date(article.updatedAt).toISOString() : new Date().toISOString(),

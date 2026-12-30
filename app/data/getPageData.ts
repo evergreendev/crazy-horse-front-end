@@ -12,10 +12,10 @@ export type PageRouteProps = {
 };
 
 
-async function getPageModal(page: Page, bypassCache: boolean): Promise<Modal | undefined> {
+export async function getPageModal(page: Page, bypassCache: boolean): Promise<Modal | undefined> {
     const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/modal/?depth=2`,
-        getCacheOptions([], bypassCache, CACHE_REVALIDATE.modal)
+        getCacheOptions(["modal_"], bypassCache, CACHE_REVALIDATE.modal)
     );
     if (res.status !== 200) return undefined;
 
@@ -40,14 +40,14 @@ async function getPageModal(page: Page, bypassCache: boolean): Promise<Modal | u
 }
 
 // These collections share the Page rendering contract used by PageContent/PageClient.
-export default async function getPageData({collection, slug, searchParams, redirectSlug, includeModal = false}: {
+export default async function getPageData({collection, slug, redirectSlug, includeModal = false}: {
     collection: PageCollection;
     slug: string;
     searchParams?: PageSearchParams;
     redirectSlug?: string[];
     includeModal?: boolean;
 }) {
-    const bypassCache = Boolean(searchParams?.draft || searchParams?.secret);
+    const bypassCache = false;
     // The shared renderers currently accept Page for every collection. Keep that
     // existing rendering contract here; metadata receives the precise collection type.
     const data = await getPageDocument(collection, slug, bypassCache) as Page | undefined;
@@ -61,10 +61,7 @@ export default async function getPageData({collection, slug, searchParams, redir
         includeModal ? getPageModal(data, bypassCache) : undefined
     ]);
 
-    const isPreview = Boolean(
-        searchParams?.secret &&
-        searchParams.secret === process.env.NEXT_PUBLIC_DRAFT_SECRET
-    );
+    const isPreview = false;
 
     return {data, meta, modal, isPreview};
 }

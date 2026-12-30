@@ -1,7 +1,7 @@
 import MenuButton from "@/app/components/BlockRenderer/blocks/MenuButton";
 import MenuWithSubMenu from "@/app/components/BlockRenderer/blocks/MenuWithSubMenu";
 import PhotoMenuBlock from "@/app/components/BlockRenderer/blocks/PhotoMenuBlock";
-import {ForwardedRef, forwardRef} from "react";
+import {ForwardedRef, forwardRef, Suspense} from "react";
 import Columns from "@/app/components/BlockRenderer/blocks/Columns";
 import MediaBlock from "@/app/components/BlockRenderer/blocks/MediaBlock";
 import TextBlock from "@/app/components/BlockRenderer/blocks/TextBlock";
@@ -74,13 +74,13 @@ const BlockRenderer = forwardRef(function BlockRenderer({blocks, tabIndex}: {
                 case "ImageCard":
                     return <ImageCard block={block} key={(block).id}/>
                 case "CalendarBlock":
-                    return <CalendarBlock block={block} key={(block).id}/>
+                    return <Suspense key={block.id} fallback={<div className="min-h-96"/>}><CalendarBlock block={block}/></Suspense>
                 case "HoursBlock":
                     return <HoursBlock block={block} key={block.id} />
                 case "AdmissionBlock":
                     return <AdmissionBlock block={block} key={block.id}/>
                 case "collectionList":
-                    return <CollectionList block={block} key={block.id}/>
+                    return <Suspense key={block.id} fallback={<div className="min-h-96"/>}><CollectionList block={block}/></Suspense>
                 case "WebcamBlock":
                     return <WebcamBlock key={block.id}/>
                 case "BookNowButton":

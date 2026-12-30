@@ -1,7 +1,7 @@
 import {Banner} from "@/app/types/payloadTypes";
 import renderText from "@/app/components/BlockRenderer/utils/renderText";
 import AnnouncementCloseButton from "@/app/components/AnnouncementCloseButton";
-import { cookies } from "next/headers"
+
 
 
 const Announcement = async ({data}: { data: Banner }) => {
@@ -11,13 +11,10 @@ const Announcement = async ({data}: { data: Banner }) => {
     endDate?.setUTCHours(23, 59, 59, 999);
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
-    const cookieStore = await cookies();
-    const hideBanner = cookieStore.get('hide-banner')?.value
     const bannerVersion = data.updatedAt || "dismissed";
 
 
     if (
-        hideBanner === bannerVersion ||
         (startDate && endDate
             && (startDate.getTime() > today.getTime() || endDate.getTime() < today.getTime()))
         || (startDate

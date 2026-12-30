@@ -1,18 +1,22 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    images: process.env.NODE_ENV === "production" ? {
-        remotePatterns: [
-            {
-                hostname: process.env.NEXT_PUBLIC_REMOTE_IMAGE_URL
-            }
-        ]
-    } : {
+    images: {
         remotePatterns: [
             {
                 protocol: 'http',
                 hostname: 'localhost',
                 port: '3000',
+                pathname: '/**',
             },
+            ...(process.env.NEXT_PUBLIC_REMOTE_IMAGE_URL
+                ? [
+                    {
+                        protocol: 'https',
+                        hostname: process.env.NEXT_PUBLIC_REMOTE_IMAGE_URL,
+                        pathname: '/**',
+                    },
+                ]
+                : []),
         ],
     },
 

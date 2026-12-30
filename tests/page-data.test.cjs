@@ -12,6 +12,7 @@ function setup(responses, requestBypass = false) {
     const redirects = [];
     const loaded = {exports: {}};
     const requireMock = name => {
+        if (name === '../lib/publicContent') return {publicContent: value => value};
         if (name === 'qs') return require('qs');
         if (name === './requestCache') return {getRequestCacheBypass: async () => requestBypass};
         if (['./getPageDocument', './getGlobalData', './cacheConfig'].includes(name)) {
@@ -45,7 +46,7 @@ test('loads the final slug with its collection cache tag and metadata', async ()
     assert.deepEqual(result.meta, {title: 'metadata'});
     assert.equal(result.isPreview, false);
     assert.match(requests[0].url, /\/api\/news\/.*story.*depth=2/);
-    assert.deepEqual(requests[0].options.next.tags, ['news_']);
+    assert.deepEqual(requests[0].options.next.tags, ['news_', 'news_story']);
     assert.equal(requests.length, 1);
 });
 
@@ -75,16 +76,16 @@ test('modals respect dates and populated or numeric page references', async () =
     }
 });
 
-test('metadata and rendering share document URLs and cache options in public and preview requests', async () => {
+test('public metadata and rendering ignore preview parameters and share cached requests', async () => {
     for (const preview of [false, true]) {
         const {load, document, requests} = setup([
             {body: {docs: [{id: 1, slug: 'a & b'}]}},
             {body: {docs: [{id: 1, slug: 'a & b'}]}},
         ], preview);
-        await document('news', 'a & b');
+        await document('news', 'a & b', false);
         await load({collection: 'news', slug: 'a & b', searchParams: preview ? {draft: 'true'} : undefined});
         assert.deepEqual(requests[0], requests[1]);
-        assert.equal(requests[0].options.cache, preview ? 'no-store' : undefined);
+        assert.equal(requests[0].options.cache, undefined);
         if (!preview) assert.equal(requests[0].options.next.revalidate, 3600);
     }
 });
@@ -92,7 +93,7 @@ test('metadata and rendering share document URLs and cache options in public and
 test('global fetches share URLs and cache policy with metadata', async () => {
     for (const preview of [false, true]) {
         const api = setup([{body: {}}, {body: {}}], preview);
-        await api.global('site-options');
+        await api.global('site-options', preview);
         await api.global('site-options', preview);
         assert.deepEqual(api.requests[0], api.requests[1]);
         assert.deepEqual(api.requests[0].options, preview ? {cache: 'no-store'} : {

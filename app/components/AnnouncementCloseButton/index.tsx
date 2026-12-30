@@ -1,7 +1,7 @@
 "use client"
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faXmark} from "@awesome.me/kit-2a2dc088e2/icons/classic/regular";
-import React, {useState} from "react";
+import React, {useState, useLayoutEffect} from "react";
 import {setCookie} from "@/app/components/AnnouncementCloseButton/setCookie";
 
 const AnnouncementCloseButton = ({updatedAt, className, children}: {
@@ -11,7 +11,11 @@ const AnnouncementCloseButton = ({updatedAt, className, children}: {
 }) => {
     const [dismissed, setDismissed] = useState(false);
 
+    useLayoutEffect(() => {
+        setDismissed(document.cookie.split("; ").some(cookie => cookie === `hide-banner=${updatedAt}`));
+    }, [updatedAt]);
     if (dismissed) return null;
+
 
     return <div className={className}>
         {children}

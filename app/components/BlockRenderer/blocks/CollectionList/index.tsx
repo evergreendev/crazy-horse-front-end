@@ -5,6 +5,7 @@ async function getData(query: any, tag: string, collectionSlug: string, page: st
     const stringifiedQuery = qs.stringify(
         {
             where: query,
+            draft: false,
         },
         {
             addQueryPrefix: true
@@ -12,7 +13,7 @@ async function getData(query: any, tag: string, collectionSlug: string, page: st
     );
 
     const res = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collectionSlug}/?${stringifiedQuery}&depth=2&limit=${limit}&page=${page}&sort=-publishedAt`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collectionSlug}/${stringifiedQuery}&depth=2&limit=${limit}&page=${page}&sort=-publishedAt`,
         {
             next: {
                 revalidate: 3600,
@@ -61,10 +62,10 @@ const CollectionList = async ({block}: {
     }
 
     return (
-        <CollectionListClient 
-            initialData={res.docs} 
-            block={block} 
-            totalPages={res.totalPages} 
+        <CollectionListClient
+            initialData={res.docs}
+            block={block}
+            totalPages={res.totalPages}
         />
     );
 }
