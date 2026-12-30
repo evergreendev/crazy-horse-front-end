@@ -112,3 +112,15 @@ test('an unavailable modal endpoint does not prevent page rendering', async () =
     const {load} = setup([{body: {docs: [{id: 7, slug: 'home'}]}}, {status: 500}]);
     assert.equal((await load({collection: 'pages', slug: 'home', includeModal: true})).modal, undefined);
 });
+
+ test('password filtering is only sent to the pages collection', async () => {
+    for (const collection of ['pages', 'news', 'pressRelease', 'museumCollections', 'passions', 'impact', 'event', 'eventCat', 'support', 'studentSpotlight']) {
+        const {document, requests} = setup([{body: {docs: []}}]);
+        await document(collection, 'tribal-flag-collection');
+        const query = new URL(requests[0].url, 'http://cms.invalid').searchParams;
+        assert.equal(query.has('where[passwordProtect][not_equals]'), collection === 'pages', collection);
+        assert.equal(query.get('where[_status][not_equals]'), 'draft');
+        assert.equal(query.get('draft'), 'false');
+        assert.deepEqual(requests[0].options.next.tags, [collection + '_', collection + '_tribal-flag-collection']);
+    }
+});
