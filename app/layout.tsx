@@ -7,7 +7,6 @@ import Script from "next/script";
 import GoogleAnalyticsPageView from "@/app/components/GoogleAnalyticsPageView";
 import {Suspense} from "react";
 import ConsentManagerScripts from "@/app/components/ConsentManagerScripts";
-import {headers} from "next/headers";
 
 export async function generateMetadata(): Promise<Metadata> {
     const page = await getPageDocument("pages", "home");
@@ -37,13 +36,6 @@ export default async function RootLayout({
     children: React.ReactNode;
 }>) {
     const meta = await getGlobalData("site-options");
-    const requestHeaders = await headers();
-
-    const country =
-        requestHeaders.get("x-vercel-ip-country") ??
-        requestHeaders.get("cf-ipcountry") ??
-        "";
-    console.log("Detected country:", country || "NONE");
 
     return (
         <html lang="en">
@@ -58,7 +50,7 @@ t.parentNode.insertBefore(j,t);o.l=[];o._=[];o.v=5;o.h=w.location.href;o.t=[];fo
             </Script>
             <Script strategy="lazyOnload" id={"brandcdn"} type="text/javascript" src="//tag.brandcdn.com/autoscript/crazyhorsememorial_vgtsqk5fmvvsve09/Crazy_Horse_Memorial.js"/>
             <Script strategy="afterInteractive" src="https://fareharbor.com/embeds/api/v1/?autolightframe=yes"/>
-            <ConsentManagerScripts isUSVisitor={country === "US"} />
+            <ConsentManagerScripts isUSVisitor={false} />
         </head>
         <body className={`${open_sans.variable} ${pt_serif.variable}`}>
             {children}
