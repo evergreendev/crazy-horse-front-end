@@ -26,10 +26,14 @@ const MediaBlock = ({block}: {
     if (typeof block.media === "number") return null;
     if (block.media?.mimeType?.includes("image")) {
         return <MaybeLink href={getUrlFromPageOrExternal(block).url} className={"w-full"}>
-            <Image className={`max-w-full ${alignmentClass[block.align||"center"]} ${block.expandImage ? "w-full" : ""}`}
-                   src={block.media?.url || ""} alt={block.media?.alt || ""}
-                   width={block.media?.width || 0}
-                   height={block.media?.height || 0}/>
+            <Image
+                sizes={block.expandImage ? "100vw" : "(max-width: 450px) 100vw, 412px"}
+                className={`max-w-full ${alignmentClass[block.align || "center"]} ${block.expandImage ? "w-full" : ""}`}
+                src={block.media?.url || ""}
+                alt={block.media?.alt || ""}
+                width={block.media?.width || 0}
+                height={block.media?.height || 0}
+            />
         </MaybeLink>
     }
     if(block.url){
