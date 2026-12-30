@@ -2,8 +2,9 @@
 
 import {ReactNode, useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
+import {createPortal} from "react-dom";
 
-const LeavingSiteLink = ({children, href, rel, className,tabIndex}: {
+const LeavingSiteLink = ({children, href, rel, className, tabIndex}: {
     children: ReactNode,
     href: string,
     rel?: string,
@@ -38,13 +39,14 @@ const LeavingSiteLink = ({children, href, rel, className,tabIndex}: {
     }, [isRunning, timeRemaining]);
 
     useEffect(() => {
-        if (timeRemaining === 0){
+        if (timeRemaining === 0) {
             router.push(href);
         }
-    }, [href,router,timeRemaining]);
+    }, [href, router, timeRemaining]);
 
     return <>
-        <div className={`${modalIsShowing ? "flex" : "hidden"} fixed inset-0 w-full sm:w-auto`}>
+        {
+        modalIsShowing && createPortal(<div className="flex fixed inset-0 w-full sm:w-auto z-50">{
             <div
                 className="w-full text-center flex flex-col z-50 bg-white shadow-md max-w-prose absolute sm:left-1/2 top-1/2 sm:-translate-x-1/2 -translate-y-1/2 aspect-video lg:min-h-96 lg:min-w-96">
                 <h2 className="bg-slate-800 text-white sm:text-2xl font-bold p-4">You are exiting the Crazy Horse
@@ -55,16 +57,22 @@ const LeavingSiteLink = ({children, href, rel, className,tabIndex}: {
                     <p className="mb-4">You will be directed to the following website, in {timeRemaining} seconds:</p>
                     <p className="text-center text-sm sm:text-base mb-4">{href.split("?")[0]}</p>
                     <a tabIndex={tabIndex} className="block underline mb-4" href={href}>Click here to redirect now</a>
-                    <button className="bg-blue-900 text-white p-2" onClick={()=> {
+                    <button className="bg-blue-900 text-white p-2" onClick={() => {
                         setIsRunning(false);
                         setTimeRemaining(countdownAmount);
                         setModalIsShowing(false);
-                    }}>Cancel</button>
+                    }}>Cancel
+                    </button>
                 </div>
 
             </div>
-        </div>
-        <a onClick={e => handleClick(e)} href={href} className={className} rel={rel}>
+        }</div>, document.body)
+    }
+        <a
+            onClick={handleClick}
+            href={href}
+            className={className}
+            rel={rel}>
             {children}
         </a>
     </>
