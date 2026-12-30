@@ -5,7 +5,6 @@ import {open_sans, pt_serif} from "@/app/fonts";
 import "@/app/globals.css";
 import Script from "next/script";
 import GoogleAnalyticsPageView from "@/app/components/GoogleAnalyticsPageView";
-import ReCaptchaProviderWrapper from "@/app/components/ReCaptchaProvider";
 import {Suspense} from "react";
 import ConsentManagerScripts from "@/app/components/ConsentManagerScripts";
 import {headers} from "next/headers";
@@ -61,12 +60,7 @@ t.parentNode.insertBefore(j,t);o.l=[];o._=[];o.v=5;o.h=w.location.href;o.t=[];fo
             <ConsentManagerScripts isUSVisitor={country === "US"} />
         </head>
         <body className={`${open_sans.variable} ${pt_serif.variable}`}>
-            <ReCaptchaProviderWrapper
-                siteKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
-                version={process.env.NEXT_PUBLIC_RECAPTCHA_VERSION}
-            >
-                {children}
-            </ReCaptchaProviderWrapper>
+            {children}
             {/* GoogleAnalyticsPageView component for tracking page views on route changes */}
             <Suspense>
                 <div id="analytics-wrapper">

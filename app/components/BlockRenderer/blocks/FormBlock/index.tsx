@@ -16,6 +16,7 @@ import {useRouter} from "next/navigation";
 import {Upload} from "@/app/components/BlockRenderer/blocks/FormBlock/Upload";
 import ReCAPTCHA from "react-google-recaptcha";
 import {useGoogleReCaptcha} from "react-google-recaptcha-v3";
+import ReCaptchaProviderWrapper from "@/app/components/ReCaptchaProvider";
 
 const SubmitButton = ({submitText}: { submitText:string }) => {
     const {pending} = useFormStatus();
@@ -56,14 +57,21 @@ const CheckBox = ({field, errors}: {
     </div>
 }
 
-const FormBlock = ({block}: {
+type FormBlockProps = {
     block: {
         form?: (number | null) | Form;
         id?: string | null;
         blockName?: string | null;
         blockType: 'FormBlock';
     }
-}) => {
+};
+
+const FormBlock = (props: FormBlockProps) => {
+    if (!props.block.form || typeof props.block.form === "number") return null;
+    return <ReCaptchaProviderWrapper><FormContent {...props}/></ReCaptchaProviderWrapper>;
+};
+
+const FormContent = ({block}: FormBlockProps) => {
     const initialState: {
         message: boolean | null,
         error: { message: string, fieldName: string } | null
@@ -79,7 +87,7 @@ const FormBlock = ({block}: {
     const [state, formAction] = useFormState(submitPayloadForm, initialState);
     const router = useRouter();
     const recaptchaRef = useRef<ReCAPTCHA>(null);
-    const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+    const [captchaError, setCaptchaError] = useState<string | null>(null);
     const { executeRecaptcha } = useGoogleReCaptcha();
 
     if (typeof block.form === "number" || !block.form) return null;
@@ -89,20 +97,28 @@ const FormBlock = ({block}: {
     }
 
     const handleSubmit = async (formData: FormData) => {
+        setCaptchaError(null);
         if (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY) {
-            console.log("recaptchaToken", recaptchaToken);
-            if (process.env.NEXT_PUBLIC_RECAPTCHA_VERSION === 'v3') {
-                if (executeRecaptcha) {
-                    const token = await executeRecaptcha('form_submit');
-                    formData.set("g-recaptcha-response", token);
-                }
-            } else if (process.env.NEXT_PUBLIC_RECAPTCHA_SIZE === 'invisible') {
-                if (!recaptchaToken) {
-                    const token = await recaptchaRef.current?.executeAsync();
-                    if (token) {
-                        formData.set("g-recaptcha-response", token);
+            try {
+                let token: string | null | undefined;
+                if (process.env.NEXT_PUBLIC_RECAPTCHA_VERSION === 'v3') {
+                    token = await executeRecaptcha?.('form_submit');
+                } else {
+                    const captcha = recaptchaRef.current;
+                    if (!captcha || captcha.getWidgetId() == null) throw new Error("reCAPTCHA unavailable");
+                    if (process.env.NEXT_PUBLIC_RECAPTCHA_SIZE === 'invisible') {
+                        captcha.reset();
+                        token = await captcha.executeAsync();
+                    } else {
+                        token = captcha.getValue();
                     }
                 }
+                if (!token) throw new Error("reCAPTCHA token unavailable");
+                formData.set("g-recaptcha-response", token);
+                recaptchaRef.current?.reset();
+            } catch {
+                setCaptchaError("Please complete the captcha. If it is unavailable, reload the page and try again.");
+                return;
             }
         }
         formAction(formData);
@@ -142,8 +158,8 @@ const FormBlock = ({block}: {
                 })
             }
             {
-                state.error?.fieldName === "all" || state.error?.fieldName ?
-                    <div className="w-full mx-6 p-2 bg-red-100 border border-red-500 text-red-950 font-bold">{state.error.message}</div> : ""
+                captchaError || state.error?.fieldName ?
+                    <div className="w-full mx-6 p-2 bg-red-100 border border-red-500 text-red-950 font-bold">{captchaError || state.error?.message}</div> : ""
             }
             <div className="w-full">
                 {process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && (
@@ -153,9 +169,8 @@ const FormBlock = ({block}: {
                                 ref={recaptchaRef}
                                 size={(process.env.NEXT_PUBLIC_RECAPTCHA_SIZE as any) || "normal"}
                                 sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
-                                onChange={(token) => {
-                                    setRecaptchaToken(token);
-                                }}
+                                onChange={() => setCaptchaError(null)}
+                                onErrored={() => setCaptchaError("Captcha verification failed. Please try again.")}
                             />
                         )}
                     </div>
