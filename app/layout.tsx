@@ -43,6 +43,7 @@ export default async function RootLayout({
         requestHeaders.get("x-vercel-ip-country") ??
         requestHeaders.get("cf-ipcountry") ??
         "";
+    console.log("Detected country:", country || "NONE");
 
     return (
         <html lang="en">
