@@ -1,10 +1,8 @@
 'use client';
 import React from "react";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
 import {Media} from "@/app/types/payloadTypes";
 import Image from "next/image";
+import SlickSlider from "@/app/components/ImageSlider/slickSlider";
 
 const ImageSlider = ({images, headerText, bodyText}: { images: Media[], headerText: string, bodyText: string }) => {
 
@@ -46,17 +44,8 @@ const ImageSlider = ({images, headerText, bodyText}: { images: Media[], headerTe
                     src={images[0].url || ""}
                     alt={images[0].alt || ""} width={images[0].width || 0}
                     height={images[0].height || 0} key={images[0].url}/></div>
-            : <Slider  {...sliderSettings}>
-                {
-                    images.map(img => {
-                        return <Image
-                            quality={65}
-                            style={{objectPosition: `${img.focalX}% ${img.focalY}%`}} src={img.url || ""}
-                            alt={img.alt || ""} width={img.width || 0}
-                            height={img.height || 0} key={img.url}/>
-                    })
-                }
-            </Slider>}
+            : <SlickSlider sliderSettings={sliderSettings} images={images}>
+            </SlickSlider>}
         <div
             className="w-full bg-pale-1 xl:bg-transparent p-4 xl:p-0 flex flex-col mx-auto xl:mt-6 text-center xl:hidden">
             <div className="flex xl:justify-center xl:mx-auto font-ptserif">

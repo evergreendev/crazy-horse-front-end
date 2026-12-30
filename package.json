@@ -7,12 +7,14 @@
     "build": "next build",
     "postbuild": "next-sitemap",
     "start": "next start -p 3001",
+    "analyze": "cross-env ANALYZE=true next build",
     "lint": "next lint"
   },
   "dependencies": {
     "@awesome.me/kit-2a2dc088e2": "^1.0.4",
     "@fortawesome/fontawesome-svg-core": "^6.6.0",
     "@fortawesome/react-fontawesome": "^0.2.2",
+    "@next/bundle-analyzer": "^16.5.3",
     "@next/third-parties": "^15.0.2",
     "@payloadcms/live-preview-react": "^0.2.0",
     "@types/react-google-recaptcha": "^2.1.9",
@@ -46,6 +48,7 @@
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@types/react-slick": "^0.23.13",
+    "cross-env": "^10.1.0",
     "eslint": "^8",
     "eslint-config-next": "14.2.5",
     "postcss": "^8",
