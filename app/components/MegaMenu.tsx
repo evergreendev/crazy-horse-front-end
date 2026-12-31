@@ -89,11 +89,13 @@ const ExpandableButton = forwardRef(function ExpandableButton({
         </Link>
 })
 
-// React 18 renders inert as a string-valued HTML attribute, not a boolean prop.
+// Set the native inert attribute through a ref for React 18 compatibility.
 // Unlike aria-hidden alone, inert prevents focus and interaction throughout the panel.
 const hiddenMenuProps = (hidden: boolean) => ({
     "aria-hidden": hidden,
-    ...(hidden ? {inert: ""} : {})
+    ref: (node: HTMLDivElement | null) => {
+        node?.toggleAttribute("inert", hidden);
+    }
 });
 
 const MegaMenu = ({nav}: { nav: Navigation }) => {
