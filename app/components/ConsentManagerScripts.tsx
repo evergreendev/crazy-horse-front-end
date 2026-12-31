@@ -145,9 +145,9 @@ window.gtag('consent', 'default', {
       prompt: {
         description: '<p>We use cookies and similar technologies to understand site usage and support advertising. You can accept all, reject non-essential cookies, or manage your preferences.</p>',
         acceptAllButtonText: 'Accept all',
-        acceptAllButtonAccessibleLabel: 'Accept analytics and marketing cookies',
+        acceptAllButtonAccessibleLabel: 'Accept all cookies',
         rejectNonEssentialButtonText: 'Reject non-essential',
-        rejectNonEssentialButtonAccessibleLabel: 'Reject analytics and marketing cookies',
+        rejectNonEssentialButtonAccessibleLabel: 'Reject non-essential cookies',
         preferencesButtonText: 'Preferences',
         preferencesButtonAccessibleLabel: 'Manage cookie preferences'
       },
@@ -155,7 +155,7 @@ window.gtag('consent', 'default', {
         title: 'Cookie preferences',
         description: '<p>Choose which optional cookies and tracking technologies Crazy Horse Memorial may use.</p>',
         saveButtonText: 'Save preferences',
-        saveButtonAccessibleLabel: 'Save cookie preferences',
+        saveButtonAccessibleLabel: 'Save preferences for cookies',
         creditLinkText: 'Get this consent manager for free',
         creditLinkAccessibleLabel: 'Visit Silktide Consent Manager'
       }
