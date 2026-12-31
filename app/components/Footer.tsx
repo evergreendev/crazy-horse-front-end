@@ -28,15 +28,15 @@ const Footer = ({footer}: { footer: FooterType }) => {
                 })
             }
             <div className="md:w-3/12 flex gap-4 mt-4 flex-wrap">
-                <a href="https://www.facebook.com/crazyhorsememorial">
+                <a href="https://www.facebook.com/crazyhorsememorial" aria-label="Crazy Horse Memorial on Facebook">
                     <FontAwesomeIcon className="size-14 text-gray-400 hover:text-gray-100" icon={faFacebookSquare}/>
                 </a>
-                <a href="https://x.com/CrazyHorseMem"><FontAwesomeIcon
+                <a href="https://x.com/CrazyHorseMem" aria-label="Crazy Horse Memorial on X"><FontAwesomeIcon
                     className="size-14 text-gray-400 hover:text-gray-100" icon={faSquareXTwitter}/></a>
-                <a href="https://www.instagram.com/crazyhorsememorial/"><FontAwesomeIcon
+                <a href="https://www.instagram.com/crazyhorsememorial/" aria-label="Crazy Horse Memorial on Instagram"><FontAwesomeIcon
                     className="size-14 text-gray-400 hover:text-gray-100"
                     icon={faInstagramSquare}/></a>
-                <a href="https://www.youtube.com/@CrazyHorseMemorial"><FontAwesomeIcon
+                <a href="https://www.youtube.com/@CrazyHorseMemorial" aria-label="Crazy Horse Memorial on YouTube"><FontAwesomeIcon
                     className="size-14 text-gray-400 hover:text-gray-100"
                     icon={faYoutubeSquare}/></a>
             </div>

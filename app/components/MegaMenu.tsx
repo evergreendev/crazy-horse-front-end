@@ -89,6 +89,13 @@ const ExpandableButton = forwardRef(function ExpandableButton({
         </Link>
 })
 
+// React 18 renders inert as a string-valued HTML attribute, not a boolean prop.
+// Unlike aria-hidden alone, inert prevents focus and interaction throughout the panel.
+const hiddenMenuProps = (hidden: boolean) => ({
+    "aria-hidden": hidden,
+    ...(hidden ? {inert: ""} : {})
+});
+
 const MegaMenu = ({nav}: { nav: Navigation }) => {
     const [isExpanded, setIsExpanded] = useState<boolean>(false);
     const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
@@ -98,12 +105,24 @@ const MegaMenu = ({nav}: { nav: Navigation }) => {
         }))
     );
 
-    const escFunction = useCallback((event: { key: string; }) => {
-        if (event.key === "Escape") {
-            setIsExpanded(false);
-            setActiveMenuId(null);
+    const menuRef = useRef<HTMLDivElement>(null);
+    const menuButtonRef = useRef<HTMLButtonElement>(null);
+    const firstFocusableElementRef = useRef<any>(null);
+
+    const closeMenu = useCallback(() => {
+        // Return focus before the menu becomes inert.
+        if (menuRef.current?.contains(document.activeElement)) {
+            menuButtonRef.current?.focus();
         }
+        setIsExpanded(false);
+        setActiveMenuId(null);
     }, []);
+
+    const escFunction = useCallback((event: { key: string; }) => {
+        if (event.key === "Escape" && isExpanded) {
+            closeMenu();
+        }
+    }, [isExpanded, closeMenu]);
 
     useEffect(() => {
         document.addEventListener("keydown", escFunction, false);
@@ -113,11 +132,9 @@ const MegaMenu = ({nav}: { nav: Navigation }) => {
         };
     }, [escFunction]);
 
-    const menuRef = useRef<HTMLDivElement>(null);
-    const firstFocusableElementRef = useRef<any>(null);
-
     useOutsideAlerter(menuRef, () => {
-        setIsExpanded(false)
+        setIsExpanded(false);
+        setActiveMenuId(null);
     });
 
     const widths = {
@@ -130,10 +147,25 @@ const MegaMenu = ({nav}: { nav: Navigation }) => {
     }
 
     return <div className="relative" ref={menuRef}>
+        <button className="p-2 h-16 flex items-center text-black transition-colors hover:bg-gray-100"
+                ref={menuButtonRef}
+                aria-expanded={isExpanded}
+                onClick={() => {
+                    if (isExpanded) {
+                        closeMenu();
+                    } else {
+                        setActiveMenuId(null);
+                        setIsExpanded(true);
+                    }
+                }}
+        >
+            <FontAwesomeIcon size="2x" icon={faBars}/>
+            <p className="uppercase ml-2 font-opensans">Menu</p>
+        </button>
         <div
-            aria-hidden={!isExpanded}
+            {...hiddenMenuProps(!isExpanded)}
             className={`
-             ${isExpanded ? '' : '-translate-y-full'}
+             ${isExpanded ? '' : '-translate-y-full invisible'}
              top-0 left-1/2
              -translate-x-1/2
              fixed
@@ -181,18 +213,16 @@ const MegaMenu = ({nav}: { nav: Navigation }) => {
                         </div>
                     })
                 }
-                <button onClick={() => {
-                    setActiveMenuId(null)
-                    setIsExpanded(false)
-                }} className="text-white z-50 right-0 top-0 p-2 bg-slate-700 hover:bg-slate-800">Close Menu
+                <button onClick={closeMenu} className="text-white z-50 right-0 top-0 p-2 bg-slate-700 hover:bg-slate-800">Close Menu
                 </button>
             </div>
             <div className="relative w-full mx-auto max-w-[2000px] h-full overflow-hidden p-0">
                 {
                     nav.items.map(item => {
                         return <div key={item.id}
+                                    {...hiddenMenuProps(!isExpanded || item.id !== activeMenuId)}
                                     onMouseLeave={() => setActiveMenuId(null)}
-                                    className={`bg-gray-200 flex-wrap w-full overflow-hidden top-0 left-0 ${item.id === activeMenuId ? "max-h-screen z-10" : "duration-0 max-h-0"}`}>
+                                    className={`bg-gray-200 flex-wrap w-full overflow-hidden top-0 left-0 ${item.id === activeMenuId ? "max-h-screen z-10" : "duration-0 max-h-0 invisible"}`}>
                             <div className="p-0 flex flex-wrap justify-center">
                                 <div className="flex w-full justify-around bg-gray-300 p-2">
                                     <h2 className="border-b-4 border-b-brand-yellow text-center justify-self-center font-ptserif text-2xl font-bold text-gray-950">{item.title}</h2>
@@ -216,9 +246,9 @@ const MegaMenu = ({nav}: { nav: Navigation }) => {
             </div>
         </div>
         <div
-            aria-hidden={!isExpanded}
+            {...hiddenMenuProps(!isExpanded)}
             className={`
-             ${isExpanded ? '' : '-translate-y-full'}
+             ${isExpanded ? '' : '-translate-y-full invisible'}
              top-0 left-1/2
              -translate-x-1/2
              fixed
@@ -265,17 +295,15 @@ const MegaMenu = ({nav}: { nav: Navigation }) => {
                         </div>
                     })
                 }
-                <button onClick={() => {
-                    setActiveMenuId(null)
-                    setIsExpanded(false)
-                }} className="text-white z-50 right-0 top-0 p-2 bg-slate-700 hover:bg-slate-800">Close Menu
+                <button onClick={closeMenu} className="text-white z-50 right-0 top-0 p-2 bg-slate-700 hover:bg-slate-800">Close Menu
                 </button>
             </div>
             <div className="w-full mx-auto max-w-[2000px] h-screen overflow-hidden p-0">
                 {
                     nav.items.map(item => {
                         return <div key={item.id}
-                                    className={`bg-gray-200 absolute z-50 w-full overflow-hidden top-0 left-0 bottom-0 right-0 transition-all ${item.id === activeMenuId ? "z-10" : "-translate-x-full"}`}>
+                                    {...hiddenMenuProps(!isExpanded || item.id !== activeMenuId)}
+                                    className={`bg-gray-200 absolute z-50 w-full overflow-hidden top-0 left-0 bottom-0 right-0 transition-all ${item.id === activeMenuId ? "z-10" : "-translate-x-full invisible"}`}>
                             <button className="absolute p-4 right-0 text-slate-800"
                                     onClick={() => setActiveMenuId(null)}><FontAwesomeIcon size="2x" icon={faCircleX}/>
                             </button>
@@ -301,21 +329,6 @@ const MegaMenu = ({nav}: { nav: Navigation }) => {
                 }
             </div>
         </div>
-        <button className="p-2 h-16 flex items-center text-black transition-colors hover:bg-gray-100"
-                onClick={() => {
-                    setIsExpanded(!isExpanded)
-                    setActiveMenuId(null)
-                }}
-                onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                        setIsExpanded(false)
-                        setActiveMenuId(null)
-                    }
-                }}
-        >
-            <FontAwesomeIcon size="2x" icon={faBars}/>
-            <p className="uppercase ml-2 font-opensans">Menu</p>
-        </button>
     </div>
 }
 
